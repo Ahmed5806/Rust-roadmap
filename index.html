@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Complete Rust Programming Roadmap — 12 Week Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#05070a;
+    --bg-1:#0b0f16;
+    --bg-2:#11161f;
+    --line:#1c2430;
+    --rust:#CE422B;
+    --rust-bright:#FF6B45;
+    --rust-glow:rgba(206,66,43,0.55);
+    --amber:#E8A33D;
+    --text-0:#ECEAE6;
+    --text-1:#9aa4b2;
+    --text-2:#5b6472;
+    --mono:'JetBrains Mono', monospace;
+    --display:'Space Grotesk', sans-serif;
+    --particle-rgb:206,66,43;
+    --canvas-opacity:0.55;
+    color-scheme:dark;
+  }
+  html[data-theme="light"]{
+    --bg-0:#F7F4EF;
+    --bg-1:#FFFFFF;
+    --bg-2:#EFEAE2;
+    --line:#E2DACB;
+    --rust:#B8391F;
+    --rust-bright:#CE422B;
+    --rust-glow:rgba(184,57,31,0.25);
+    --amber:#A8691A;
+    --text-0:#231F1C;
+    --text-1:#5b5449;
+    --text-2:#8a8074;
+    --particle-rgb:184,57,31;
+    --canvas-opacity:0.35;
+    color-scheme:light;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg-0);
+    color:var(--text-0);
+    font-family:var(--mono);
+    overflow-x:hidden;
+    position:relative;
+    transition:background .4s ease, color .4s ease;
+  }
+  ::selection{background:var(--rust);color:#fff;}
+
+  /* ---------- background canvas ---------- */
+  #bgCanvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; opacity:var(--canvas-opacity);
+    transition:opacity .4s ease;
+  }
+  .grid-overlay{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(206,66,43,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(206,66,43,0.05) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 90%);
+  }
+  html[data-theme="light"] .grid-overlay{
+    background-image:
+      linear-gradient(rgba(184,57,31,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(184,57,31,0.07) 1px, transparent 1px);
+  }
+
+  /* ---------- scroll progress ---------- */
+  #progressTrack{
+    position:fixed; top:0; left:0; right:0; height:3px; z-index:100;
+    background:var(--bg-2);
+  }
+  #progressFill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--rust), var(--rust-bright), var(--amber));
+    box-shadow:0 0 12px var(--rust-glow);
+    transition:width .08s linear;
+  }
+  #gearFollower{
+    position:fixed; top:8px; left:0%; width:34px; height:34px; z-index:101;
+    transform:translateX(-50%);
+    filter:drop-shadow(0 0 6px var(--rust-glow));
+    transition:left .08s linear;
+    pointer-events:none;
+  }
+
+  /* ---------- theme toggle ---------- */
+  #themeToggle{
+    position:fixed; top:16px; right:20px; z-index:102;
+    width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--bg-1);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    transition:border-color .3s ease, transform .2s ease, box-shadow .3s ease;
+  }
+  #themeToggle:hover{
+    border-color:var(--rust-bright);
+    box-shadow:0 0 16px var(--rust-glow);
+    transform:translateY(-1px);
+  }
+  #themeToggle svg{width:20px; height:20px;}
+  #themeToggle .icon-sun, #themeToggle .icon-moon{
+    position:absolute; transition:opacity .3s ease, transform .4s ease;
+  }
+  #themeToggle .icon-sun{ stroke:var(--amber); opacity:0; transform:rotate(-90deg) scale(.5); }
+  #themeToggle .icon-moon{ stroke:var(--rust-bright); opacity:1; transform:rotate(0deg) scale(1); }
+  html[data-theme="light"] #themeToggle .icon-sun{ opacity:1; transform:rotate(0deg) scale(1); }
+  html[data-theme="light"] #themeToggle .icon-moon{ opacity:0; transform:rotate(90deg) scale(.5); }
+
+  section{position:relative; z-index:2; padding:0 24px;}
+  .wrap{max-width:1100px; margin:0 auto;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center;
+    padding-top:60px;
+  }
+  .hero-gear{
+    width:140px; height:140px; margin-bottom:28px;
+    animation:spin 18s linear infinite;
+    filter:drop-shadow(0 0 24px var(--rust-glow));
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .eyebrow{
+    font-family:var(--mono); letter-spacing:.35em; text-transform:uppercase;
+    font-size:12px; color:var(--rust-bright); margin-bottom:18px;
+    opacity:0; animation:fadeUp .8s ease forwards .2s;
+  }
+  h1.title{
+    font-family:var(--display); font-weight:700;
+    font-size:clamp(2.4rem, 6vw, 4.6rem); line-height:1.05;
+    background:linear-gradient(135deg, var(--text-0) 20%, var(--rust-bright) 60%, var(--amber) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    opacity:0; animation:fadeUp .9s ease forwards .35s;
+    max-width:900px;
+  }
+  .subtitle{
+    margin-top:22px; font-size:clamp(.95rem, 1.6vw, 1.15rem); color:var(--text-1);
+    max-width:640px; line-height:1.7;
+    opacity:0; animation:fadeUp .9s ease forwards .55s;
+  }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
+
+  .hero-stats{
+    margin-top:44px; display:flex; gap:0; border:1px solid var(--line);
+    border-radius:14px; overflow:hidden; background:var(--bg-1); backdrop-filter:blur(6px);
+    opacity:0; animation:fadeUp .9s ease forwards .75s;
+  }
+  .stat{padding:18px 30px; text-align:center; border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat b{display:block; font-family:var(--display); font-size:1.6rem; color:var(--rust-bright);}
+  .stat span{font-size:11px; color:var(--text-2); letter-spacing:.08em; text-transform:uppercase;}
+
+  .scroll-cue{
+    margin-top:56px; font-size:11px; color:var(--text-2); letter-spacing:.2em; text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    opacity:0; animation:fadeUp .9s ease forwards .95s;
+  }
+  .scroll-cue .bar{width:1px; height:34px; background:linear-gradient(var(--rust), transparent); animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* ---------- section headers ---------- */
+  .section-head{max-width:720px; margin:0 auto 60px; text-align:center;}
+  .section-head .tag{
+    font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--rust-bright);
+    display:inline-block; margin-bottom:14px;
+  }
+  .section-head h2{
+    font-family:var(--display); font-weight:600; font-size:clamp(1.8rem,4vw,2.6rem);
+    color:var(--text-0);
+  }
+  .section-head p{margin-top:14px; color:var(--text-1); font-size:.95rem; line-height:1.7;}
+
+  .reveal{opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ---------- overview ---------- */
+  .overview{padding:140px 24px 100px;}
+  .overview-card{
+    border:1px solid var(--line); border-radius:18px; padding:40px;
+    background:linear-gradient(160deg, rgba(206,66,43,.06), var(--bg-1));
+    position:relative; overflow:hidden;
+  }
+  .overview-card::before{
+    content:''; position:absolute; top:-40%; right:-20%; width:300px; height:300px;
+    background:radial-gradient(circle, var(--rust-glow), transparent 70%); opacity:.4;
+  }
+  .overview-card p{font-size:1.05rem; line-height:1.8; color:var(--text-1); position:relative;}
+  .overview-card strong{color:var(--rust-bright);}
+
+  /* ---------- timeline ---------- */
+  .timeline-section{padding:60px 24px 40px;}
+  .timeline{position:relative; max-width:960px; margin:0 auto; padding:40px 0;}
+  .spine{
+    position:absolute; left:50%; top:0; bottom:0; width:2px; transform:translateX(-50%);
+    background:linear-gradient(var(--line), var(--line));
+  }
+  .spine-fill{
+    position:absolute; left:0; top:0; width:100%; height:0%;
+    background:linear-gradient(var(--rust), var(--rust-bright));
+    box-shadow:0 0 14px var(--rust-glow);
+    transition:height .15s ease-out;
+  }
+
+  .week-row{
+    position:relative; display:flex; justify-content:center; margin-bottom:56px;
+  }
+  .node{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:52px; height:52px; border-radius:50%;
+    background:var(--bg-1); border:2px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:700; font-size:1rem; color:var(--text-2);
+    z-index:3; transition:all .5s ease;
+  }
+  .week-row.in .node{
+    border-color:var(--rust-bright); color:var(--rust-bright);
+    box-shadow:0 0 22px var(--rust-glow);
+  }
+  .card{
+    width:calc(50% - 60px); background:var(--bg-1); border:1px solid var(--line);
+    border-radius:16px; padding:26px 28px; position:relative;
+  }
+  .week-row:nth-child(odd) .card{margin-right:auto;}
+  .week-row:nth-child(even) .card{margin-left:auto;}
+  .card::before{
+    content:''; position:absolute; top:26px; width:14px; height:2px; background:var(--line);
+  }
+  .week-row:nth-child(odd) .card::before{right:-14px;}
+  .week-row:nth-child(even) .card::before{left:-14px;}
+
+  .card .week-tag{
+    font-size:11px; letter-spacing:.2em; color:var(--rust-bright); text-transform:uppercase; margin-bottom:8px; display:block;
+  }
+  .card h3{font-family:var(--display); font-size:1.25rem; margin-bottom:12px; color:var(--text-0);}
+  .card .schedule{list-style:none; margin:14px 0; font-size:.85rem; color:var(--text-1); line-height:1.9;}
+  .card .schedule li span{color:var(--text-0); font-weight:600;}
+  .card .project{
+    margin-top:16px; padding:10px 14px; border-left:2px solid var(--rust);
+    background:rgba(206,66,43,.08); font-size:.85rem; border-radius:0 8px 8px 0;
+  }
+  .card .project b{color:var(--amber);}
+
+  /* ---------- resources ---------- */
+  .resources{padding:120px 24px;}
+  .res-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;
+  }
+  .res-card{
+    display:block; text-decoration:none; padding:22px; border:1px solid var(--line);
+    border-radius:14px; background:var(--bg-1); transition:all .3s ease; position:relative; overflow:hidden;
+  }
+  .res-card:hover{
+    border-color:var(--rust); transform:translateY(-4px);
+    box-shadow:0 12px 30px rgba(206,66,43,.18);
+  }
+  .res-card .idx{font-size:11px; color:var(--text-2); letter-spacing:.15em;}
+  .res-card .name{
+    display:block; margin-top:8px; font-family:var(--display); font-weight:600;
+    font-size:1.02rem; color:var(--text-0);
+  }
+  .res-card .url{display:block; margin-top:6px; font-size:.75rem; color:var(--text-2); word-break:break-all;}
+  .res-card .arrow{
+    position:absolute; top:20px; right:20px; color:var(--rust-bright); opacity:0; transition:all .3s ease; transform:translate(-4px,4px);
+  }
+  .res-card:hover .arrow{opacity:1; transform:translate(0,0);}
+
+  /* ---------- after the book ---------- */
+  .closing{padding:100px 24px 160px; text-align:center;}
+  .closing-gear{width:70px; height:70px; margin:0 auto 26px; animation:spin 14s linear infinite; filter:drop-shadow(0 0 16px var(--rust-glow));}
+  .closing h2{font-family:var(--display); font-size:clamp(1.6rem,3.4vw,2.2rem); margin-bottom:20px; color:var(--text-0);}
+  .closing p{max-width:640px; margin:0 auto; color:var(--text-1); line-height:1.8; font-size:1.02rem;}
+  .closing .chips{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:30px;}
+  .chip{
+    padding:8px 16px; border:1px solid var(--line); border-radius:999px; font-size:.8rem; color:var(--text-1);
+    background:var(--bg-1);
+  }
+
+  footer{
+    text-align:center; padding:30px 24px 40px; color:var(--text-2); font-size:.78rem;
+    border-top:1px solid var(--line); position:relative; z-index:2;
+  }
+
+  @media (max-width:760px){
+    .spine{left:20px;}
+    .spine-fill{left:0;}
+    .node{left:20px; transform:translate(-50%,0); width:40px; height:40px; font-size:.85rem;}
+    .card{width:100%; margin-left:52px !important; margin-right:0 !important;}
+    .card::before{left:-14px !important; right:auto !important;}
+    .hero-stats{flex-wrap:wrap;}
+    #themeToggle{top:12px; right:14px; width:38px; height:38px;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="grid-overlay"></div>
+
+<div id="progressTrack"><div id="progressFill"></div></div>
+<svg id="gearFollower" viewBox="0 0 100 100">
+  <g fill="var(--rust-bright)">
+    <rect x="45" y="2" width="10" height="18" rx="2"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(45 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(90 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(135 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(180 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(225 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(270 50 50)"/>
+    <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(315 50 50)"/>
+  </g>
+  <circle cx="50" cy="50" r="30" fill="var(--bg-1)" stroke="var(--rust-bright)" stroke-width="3"/>
+  <circle cx="50" cy="50" r="12" fill="var(--bg-0)" stroke="var(--rust)" stroke-width="2"/>
+</svg>
+
+<button id="themeToggle" aria-label="Toggle dark and light mode" title="Toggle theme">
+  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4.2"/>
+    <line x1="12" y1="1.5" x2="12" y2="4"/>
+    <line x1="12" y1="20" x2="12" y2="22.5"/>
+    <line x1="1.5" y1="12" x2="4" y2="12"/>
+    <line x1="20" y1="12" x2="22.5" y2="12"/>
+    <line x1="4.4" y1="4.4" x2="6.1" y2="6.1"/>
+    <line x1="17.9" y1="17.9" x2="19.6" y2="19.6"/>
+    <line x1="4.4" y1="19.6" x2="6.1" y2="17.9"/>
+    <line x1="17.9" y1="6.1" x2="19.6" y2="4.4"/>
+  </svg>
+  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.7 6.7 0 0 0 10.5 10.5z"/>
+  </svg>
+</button>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <svg class="hero-gear" viewBox="0 0 100 100">
+    <g fill="url(#gearGrad)">
+      <rect x="45" y="1" width="10" height="20" rx="2"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(45 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(90 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(135 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(180 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(225 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(270 50 50)"/>
+      <rect x="45" y="1" width="10" height="20" rx="2" transform="rotate(315 50 50)"/>
+    </g>
+    <circle cx="50" cy="50" r="29" fill="var(--bg-1)" stroke="var(--rust-bright)" stroke-width="2.5"/>
+    <circle cx="50" cy="50" r="11" fill="var(--bg-0)" stroke="var(--rust)" stroke-width="2"/>
+    <defs>
+      <linearGradient id="gearGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#CE422B"/>
+        <stop offset="100%" stop-color="#FF6B45"/>
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="eyebrow">Systems Programming · OS · Embedded</div>
+  <h1 class="title">The Complete Rust Programming Roadmap</h1>
+  <p class="subtitle">A 12-Week Study Plan for Systems Programming, Operating Systems &amp; Embedded Development.</p>
+  <div class="hero-stats">
+    <div class="stat"><b>12</b><span>Weeks</span></div>
+    <div class="stat"><b>8–10</b><span>Hrs / Week</span></div>
+    <div class="stat"><b>12</b><span>Projects</span></div>
+    <div class="stat"><b>10</b><span>Resources</span></div>
+  </div>
+  <div class="scroll-cue"><span>Scroll to begin</span><span class="bar"></span></div>
+</section>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="overview">
+  <div class="wrap">
+    <div class="overview-card reveal">
+      <span class="eyebrow" style="margin-bottom:14px;display:inline-block;">Overview</span>
+      <p>This roadmap is designed for a <strong>university student studying alongside coursework</strong>. Study <strong>8–10 hours/week</strong>, moving steadily from core language fundamentals through ownership, structs, error handling, generics, testing, iterators, smart pointers, concurrency, and finally async, unsafe Rust and a threaded web server.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="timeline-section">
+  <div class="section-head reveal">
+    <span class="tag">The Plan</span>
+    <h2>12-Week Timeline</h2>
+    <p>Every week follows the same rhythm: focused reading, five weekday sessions, a weekend build, and a day to rest and review.</p>
+  </div>
+
+  <div class="timeline" id="timeline">
+    <div class="spine"><div class="spine-fill" id="spineFill"></div></div>
+
+    <!-- Week 1 -->
+    <div class="week-row reveal">
+      <div class="node">01</div>
+      <div class="card">
+        <span class="week-tag">Week 1</span>
+        <h3>Fundamentals</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.1–3</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Calculator, Unit Converter</b></div>
+      </div>
+    </div>
+
+    <!-- Week 2 -->
+    <div class="week-row reveal">
+      <div class="node">02</div>
+      <div class="card">
+        <span class="week-tag">Week 2</span>
+        <h3>Ownership</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.4 Ownership</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>String Tool</b></div>
+      </div>
+    </div>
+
+    <!-- Week 3 -->
+    <div class="week-row reveal">
+      <div class="node">03</div>
+      <div class="card">
+        <span class="week-tag">Week 3</span>
+        <h3>Structs &amp; Enums</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.5–6 Structs &amp; Enums</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Student Management</b></div>
+      </div>
+    </div>
+
+    <!-- Week 4 -->
+    <div class="week-row reveal">
+      <div class="node">04</div>
+      <div class="card">
+        <span class="week-tag">Week 4</span>
+        <h3>Modules &amp; Collections</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.7–8 Modules &amp; Collections</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Contact Manager</b></div>
+      </div>
+    </div>
+
+    <!-- Week 5 -->
+    <div class="week-row reveal">
+      <div class="node">05</div>
+      <div class="card">
+        <span class="week-tag">Week 5</span>
+        <h3>Error Handling</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.9 Error Handling</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>File Reader</b></div>
+      </div>
+    </div>
+
+    <!-- Week 6 -->
+    <div class="week-row reveal">
+      <div class="node">06</div>
+      <div class="card">
+        <span class="week-tag">Week 6</span>
+        <h3>Generics, Traits, Lifetimes</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.10 Generics, Traits, Lifetimes</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Generic Library</b></div>
+      </div>
+    </div>
+
+    <!-- Week 7 -->
+    <div class="week-row reveal">
+      <div class="node">07</div>
+      <div class="card">
+        <span class="week-tag">Week 7</span>
+        <h3>Testing &amp; Grep</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.11–12 Testing &amp; Grep</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Mini Grep</b></div>
+      </div>
+    </div>
+
+    <!-- Week 8 -->
+    <div class="week-row reveal">
+      <div class="node">08</div>
+      <div class="card">
+        <span class="week-tag">Week 8</span>
+        <h3>Review</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Review</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Todo / Expense Tracker</b></div>
+      </div>
+    </div>
+
+    <!-- Week 9 -->
+    <div class="week-row reveal">
+      <div class="node">09</div>
+      <div class="card">
+        <span class="week-tag">Week 9</span>
+        <h3>Iterators &amp; Cargo</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.13–14 Iterators &amp; Cargo</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>CSV Analyzer</b></div>
+      </div>
+    </div>
+
+    <!-- Week 10 -->
+    <div class="week-row reveal">
+      <div class="node">10</div>
+      <div class="card">
+        <span class="week-tag">Week 10</span>
+        <h3>Smart Pointers</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.15 Smart Pointers</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Linked List</b></div>
+      </div>
+    </div>
+
+    <!-- Week 11 -->
+    <div class="week-row reveal">
+      <div class="node">11</div>
+      <div class="card">
+        <span class="week-tag">Week 11</span>
+        <h3>Concurrency</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.16 Concurrency</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Parallel File Search</b></div>
+      </div>
+    </div>
+
+    <!-- Week 12 -->
+    <div class="week-row reveal">
+      <div class="node">12</div>
+      <div class="card">
+        <span class="week-tag">Week 12</span>
+        <h3>Async, Patterns, Unsafe, Web Server</h3>
+        <p style="color:var(--text-1);font-size:.85rem;">Reading: Ch.17–21 Async, Patterns, Unsafe, Web Server</p>
+        <ul class="schedule">
+          <li>Mon–Fri: <span>60–90 min/day</span></li>
+          <li>Saturday: <span>2–3 hour project</span></li>
+          <li>Sunday: <span>Review / rest</span></li>
+        </ul>
+        <div class="project">Project: <b>Threaded Web Server</b></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ RESOURCES ============ -->
+<section class="resources">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="tag">Field Manual</span>
+      <h2>Essential Resources</h2>
+      <p>The reference material and channels to keep open in a tab throughout all twelve weeks.</p>
+    </div>
+    <div class="res-grid">
+      <a class="res-card reveal" href="https://doc.rust-lang.org/book/" target="_blank" rel="noopener"><span class="idx">01 / Reading</span><span class="name">The Rust Book</span><span class="url">doc.rust-lang.org/book</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://doc.rust-lang.org/rust-by-example/" target="_blank" rel="noopener"><span class="idx">02 / Reading</span><span class="name">Rust by Example</span><span class="url">doc.rust-lang.org/rust-by-example</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://github.com/rust-lang/rustlings" target="_blank" rel="noopener"><span class="idx">03 / Practice</span><span class="name">Rustlings</span><span class="url">github.com/rust-lang/rustlings</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://google.github.io/comprehensive-rust/" target="_blank" rel="noopener"><span class="idx">04 / Reading</span><span class="name">Comprehensive Rust</span><span class="url">google.github.io/comprehensive-rust</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://doc.rust-lang.org/nomicon/" target="_blank" rel="noopener"><span class="idx">05 / Deep Dive</span><span class="name">The Rustonomicon</span><span class="url">doc.rust-lang.org/nomicon</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://doc.rust-lang.org/cargo/" target="_blank" rel="noopener"><span class="idx">06 / Tooling</span><span class="name">Cargo Book</span><span class="url">doc.rust-lang.org/cargo</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://docs.rs" target="_blank" rel="noopener"><span class="idx">07 / Reference</span><span class="name">docs.rs</span><span class="url">docs.rs</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://crates.io" target="_blank" rel="noopener"><span class="idx">08 / Ecosystem</span><span class="name">crates.io</span><span class="url">crates.io</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://www.youtube.com/c/JonGjengset" target="_blank" rel="noopener"><span class="idx">09 / Video</span><span class="name">Jon Gjengset</span><span class="url">youtube.com/c/JonGjengset</span><span class="arrow">→</span></a>
+      <a class="res-card reveal" href="https://www.youtube.com/c/LetsGetRusty" target="_blank" rel="noopener"><span class="idx">10 / Video</span><span class="name">Let's Get Rusty</span><span class="url">youtube.com/c/LetsGetRusty</span><span class="arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AFTER THE BOOK ============ -->
+<section class="closing">
+  <div class="wrap">
+    <svg class="closing-gear reveal" viewBox="0 0 100 100">
+      <g fill="var(--rust)">
+        <rect x="45" y="2" width="10" height="18" rx="2"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(45 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(90 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(135 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(180 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(225 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(270 50 50)"/>
+        <rect x="45" y="2" width="10" height="18" rx="2" transform="rotate(315 50 50)"/>
+      </g>
+      <circle cx="50" cy="50" r="29" fill="var(--bg-1)" stroke="var(--rust-bright)" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="11" fill="var(--bg-0)"/>
+    </svg>
+    <h2 class="reveal">After the Book</h2>
+    <p class="reveal">Learn embedded Rust, operating system development, networking, memory management, and contribute to open source.</p>
+    <div class="chips reveal">
+      <span class="chip">Embedded Rust</span>
+      <span class="chip">OS Development</span>
+      <span class="chip">Networking</span>
+      <span class="chip">Memory Management</span>
+      <span class="chip">Open Source</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  The Complete Rust Programming Roadmap · 12-Week Study Plan
+</footer>
+
+<script>
+  // ---------- theme handling ----------
+  (function(){
+    const root = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    const stored = localStorage.getItem('rust-roadmap-theme');
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    const initial = stored || (prefersLight ? 'light' : 'dark');
+    if(initial === 'light'){ root.setAttribute('data-theme', 'light'); }
+
+    toggle.addEventListener('click', function(){
+      const isLight = root.getAttribute('data-theme') === 'light';
+      if(isLight){
+        root.removeAttribute('data-theme');
+        localStorage.setItem('rust-roadmap-theme', 'dark');
+      } else {
+        root.setAttribute('data-theme', 'light');
+        localStorage.setItem('rust-roadmap-theme', 'light');
+      }
+    });
+  })();
+
+  // ---------- particle / circuit background ----------
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const COUNT = 70;
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = document.body.scrollHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function initParticles(){
+    particles = [];
+    for(let i=0;i<COUNT;i++){
+      particles.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        vx: (Math.random()-0.5)*0.25,
+        vy: (Math.random()-0.5)*0.25,
+        r: Math.random()*1.6+0.4
+      });
+    }
+  }
+  initParticles();
+
+  function getParticleRGB(){
+    return getComputedStyle(document.documentElement).getPropertyValue('--particle-rgb').trim() || '206,66,43';
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const rgb = getParticleRGB();
+    for(let i=0;i<particles.length;i++){
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1;
+      if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = 'rgba('+rgb+',0.5)';
+      ctx.fill();
+      for(let j=i+1;j<particles.length;j++){
+        const q = particles[j];
+        const dx=p.x-q.x, dy=p.y-q.y;
+        const dist = Math.sqrt(dx*dx+dy*dy);
+        if(dist<110){
+          ctx.beginPath();
+          ctx.moveTo(p.x,p.y);
+          ctx.lineTo(q.x,q.y);
+          ctx.strokeStyle = 'rgba('+rgb+','+(0.12*(1-dist/110))+')';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // ---------- scroll progress + gear follower ----------
+  const progressFill = document.getElementById('progressFill');
+  const gearFollower = document.getElementById('gearFollower');
+  const spineFill = document.getElementById('spineFill');
+  const timeline = document.getElementById('timeline');
+
+  function onScroll(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.body.scrollHeight - window.innerHeight;
+    const pct = Math.min(100, (scrollTop/docHeight)*100);
+    progressFill.style.width = pct+'%';
+    gearFollower.style.left = pct+'%';
+    gearFollower.style.transform = 'translateX(-50%) rotate('+(pct*3.6)+'deg)';
+
+    // spine fill relative to timeline section position
+    const rect = timeline.getBoundingClientRect();
+    const total = rect.height;
+    const visible = Math.min(total, Math.max(0, window.innerHeight*0.75 - rect.top));
+    const spinePct = Math.min(100, (visible/total)*100);
+    spineFill.style.height = spinePct+'%';
+
+    // resize canvas if page grew
+    if(Math.abs(H - document.body.scrollHeight) > 40){ resize(); }
+  }
+  window.addEventListener('scroll', onScroll);
+  onScroll();
+
+  // ---------- reveal on scroll ----------
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        if(entry.target.classList.contains('week-row')) entry.target.classList.add('in');
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('.reveal, .week-row').forEach(el=>observer.observe(el));
+
+  // reduced motion respect
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.querySelectorAll('.hero-gear, .closing-gear').forEach(el=>el.style.animation='none');
+  }
+</script>
+
+</body>
+</html>
